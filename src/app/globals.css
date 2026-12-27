@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-slate-800 antialiased;
+  }
+
+  ::selection {
+    @apply bg-amber-400 text-ink-950;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-widest2;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold leading-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-2 text-[13px];
+  }
+
+  .btn-amber {
+    @apply bg-amber-500 text-ink-950 hover:bg-amber-400 active:bg-amber-500;
+  }
+
+  .btn-dark {
+    @apply bg-ink-900 text-white hover:bg-ink-700;
+  }
+
+  .btn-outline-light {
+    @apply border border-white/25 bg-white/5 text-white hover:border-amber-400 hover:text-amber-300;
+  }
+
+  .btn-outline {
+    @apply border border-steel-300 bg-white text-ink-900 hover:border-ink-900;
+  }
+
+  .btn-wa {
+    @apply bg-[#128C4A] text-white hover:bg-[#0E7440];
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-steel-600;
+  }
+
+  .field-input {
+    @apply w-full rounded-md border border-steel-300 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-steel-400 transition focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/25;
+  }
+
+  .field-input-error {
+    @apply border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/20;
+  }
+
+  .card-industrial {
+    @apply rounded-xl border border-steel-200 bg-white shadow-card;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-steel-200 bg-white px-3 py-1 text-xs font-medium text-steel-600;
+  }
+}
+
+/* Dark hero backdrop with a technical grid */
+.hero-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center;
+}
+
+.steel-sheen {
+  background-image: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 35%,
+    rgba(255, 255, 255, 0.13) 50%,
+    rgba(255, 255, 255, 0.05) 65%,
+    transparent 100%
+  );
+}
+
+.hazard-stripes {
+  background-image: repeating-linear-gradient(-45deg, #f59e0b 0 10px, #0e1114 10px 20px);
+}
+
+/* Thin custom scrollbars for admin panels */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.28s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

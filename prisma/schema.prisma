@@ -1,0 +1,106 @@
+// NPS Metals Tower portal — Prisma schema (PostgreSQL / Supabase)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id             String         @id @default(cuid())
+  name           String
+  slug           String         @unique
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  grade          String?
+  dimensions     String?
+  finish         String?
+  unit           String         @default("piece")
+  indicativeRate Float?
+  showPrice      Boolean        @default(true)
+  stockStatus    String         @default("IN_STOCK")
+  description    String?
+  technicalNotes String?
+  isActive       Boolean        @default(true)
+  isFeatured     Boolean        @default(false)
+  sortOrder      Int            @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  images         ProductImage[]
+  inquiries      Inquiry[]
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  filename  String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model Inquiry {
+  id           String   @id @default(cuid())
+  name         String
+  company      String?
+  phone        String
+  email        String?
+  city         String?
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName  String?
+  grade        String?
+  dimensions   String?
+  quantity     String?
+  message      String?
+  source       String   @default("WEBSITE")
+  status       String   @default("NEW")
+  adminNotes   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SiteSettings {
+  id                 Int      @id @default(1)
+  companyName        String   @default("NPS Metals Tower")
+  tagline            String?
+  address            String
+  phone              String
+  whatsapp           String
+  email              String
+  gstin              String?
+  businessHours      String
+  announcementText   String?
+  announcementActive Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+}
