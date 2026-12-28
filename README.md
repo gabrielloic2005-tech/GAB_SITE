@@ -14,7 +14,7 @@ The public website presents the kitchenware catalog, six kitchen categories, rea
 | --- | --- |
 | Framework | Next.js 15 (App Router) + React 19 + TypeScript |
 | Styling | Tailwind CSS 3 (dark charcoal ink / steel / amber design system, Oswald + Inter via `next/font`) |
-| Database | PostgreSQL via Prisma ORM 6 (Supabase — connect through the session-mode pooler; see `.env.example`) |
+| Database | PostgreSQL via Prisma ORM 6 (Supabase — transaction-mode pooler on port 6543 at runtime, session-mode pooler on port 5432 for schema commands; see `.env.example`) |
 | Auth | Server-signed HMAC-SHA256 session cookie (Web Crypto, works in Edge middleware + Node), `scrypt` password hashing |
 | Uploads | Local disk (`public/uploads/`), served through a validating route handler |
 | Icons | lucide-react |
@@ -70,7 +70,8 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string. For Supabase use the **session-mode pooler** URI (IPv4-compatible): `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`. The direct `db.<project-ref>.supabase.co` host is IPv6-only and fails on IPv4 networks |
+| `DATABASE_URL` | Yes | Runtime PostgreSQL connection string. For Supabase use the **transaction-mode pooler** (IPv4-compatible): `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1`. One connection per serverless instance avoids exhausting the session pooler's 15-client limit on hosts like Vercel. The direct `db.<project-ref>.supabase.co` host is IPv6-only and fails on IPv4 networks |
+| `DIRECT_URL` | Yes (Prisma CLI) | **Session-mode pooler** URI (port `5432`) on the same host, used only by Prisma schema commands (`prisma db push`, `prisma db seed`). Not needed at runtime |
 | `ADMIN_EMAIL` | Yes | Admin sign-in email used by the seed script |
 | `ADMIN_PASSWORD` | Yes | Admin password (min. 8 characters). Re-running the seed updates the password |
 | `ADMIN_SESSION_SECRET` | Yes (prod) | Random secret of at least 16 characters used to sign session cookies. Generate with `openssl rand -hex 32`. In production, sessions are rejected if it is missing or too short |
@@ -78,7 +79,7 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 
 ### 3. Create the database schema
 
-The schema targets PostgreSQL (Supabase). Push it to the database configured in `DATABASE_URL`:
+The schema targets PostgreSQL (Supabase). Push it to the database configured in `DIRECT_URL` (via the schema's `directUrl`):
 
 ```bash
 npx prisma db push
@@ -271,7 +272,7 @@ nps-metals-portal/
 
 ## Deployment notes
 
-1. Set environment variables on the host — especially a strong `ADMIN_SESSION_SECRET` (≥ 16 characters) and a non-default `ADMIN_PASSWORD`. Never commit `.env`.
+1. Set environment variables on the host — `DATABASE_URL` (transaction pooler, port 6543, `?pgbouncer=true&connection_limit=1`), `DIRECT_URL` (session pooler, port 5432), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (≥ 16 characters), `NEXT_PUBLIC_WHATSAPP_NUMBER`. Never commit `.env`. On Vercel every serverless instance opens its own connection: do **not** point production `DATABASE_URL` at session mode (port 5432) without a strict `connection_limit` — bursts of cold functions trigger `EMAXCONNSESSION: max clients reached in session mode ... pool_size: 15` and 500 errors.
 2. Push the schema to the PostgreSQL database (`npx prisma db push`, or `--force-reset` on a fresh database), then `npx prisma db seed` (optional, for initial data). `prisma migrate deploy` is not usable with the old SQLite migration in `prisma/migrations/`.
 3. Run `npm run build` then `npm run start` behind HTTPS (the session cookie is marked `Secure` in production, so serve over HTTPS).
 4. **Persistent storage** — the database is PostgreSQL on Supabase (connection via the IPv4-compatible pooler host). Uploaded product images are still written to `public/uploads/`, which requires a persistent disk; on serverless hosts with an ephemeral filesystem (e.g. Vercel) admin-uploaded images will not survive a redeploy — move uploads to object storage (e.g. Supabase Storage) for production. The seeded photos bundled in `public/uploads/` are part of the build and serve normally.
